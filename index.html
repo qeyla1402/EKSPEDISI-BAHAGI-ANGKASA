@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ekspedisi Bahagi Angkasa — Permainan Matematik Kanak-Kanak</title>
+
+  <!-- Skrip Rasmi Telegram Mini App -->
+  <script src="https://telegram.org"></script>
+
+  <!-- Font Fantasi Angkasa Mesra Kanak-Kanak -->
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://tailwindcss.com"></script>
+
+  <!-- Tone.js untuk kesan bunyi kosmik -->
+  <script src="https://cloudflare.com"></script>
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', 'Space Grotesk', system-ui, sans-serif;
+      --font-space: 'Space Grotesk', 'Fredoka', system-ui, sans-serif;
+      --font-body: 'Nunito', system-ui, sans-serif;
+      --ink: #1e1b4b;
+      --star-gold: #fde047;
+      --aurora: #2dd4bf;
+      --nebula-pink: #f472b6;
+      --violet-glow: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--ink);
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(45, 212, 191, 0.28) 0%, transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(244, 114, 182, 0.26) 0%, transparent 34%),
+        radial-gradient(circle at 52% 84%, rgba(167, 139, 250, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 75% 48%, rgba(253, 224, 71, 0.12) 0%, transparent 32%),
+        linear-gradient(160deg, #0b1136 0%, #191f5e 36%, #311b69 72%, #111c48 100%);
+      background-attachment: fixed;
+    }
+
+    .font-display { font-family: var(--font-display); }
+    .font-space { font-family: var(--font-space); }
+
+    .cosmos-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .twinkle { animation: twinkleStar 3.1s ease-in-out infinite; }
+    .moon-float { animation: moonGlowFloat 9s ease-in-out infinite; }
+    .planet-float { animation: planetBob 11s ease-in-out infinite; }
+
+    @keyframes twinkleStar {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.22); }
+    }
+    @keyframes moonGlowFloat {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    @keyframes planetBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(4deg); }
+    }
+
+    .meteor-streak {
+      position: absolute;
+      width: 140px;
+      height: 3.5px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(165, 243, 252, 0.7) 55%, #fef08a 100%);
+      box-shadow: 0 0 10px rgba(253, 224, 71, 0.85);
+      opacity: 0;
+      transform: rotate(28deg);
+      animation: meteorFly 8s linear infinite;
+    }
+    .meteor-streak::after {
+      content: '';
+      position: absolute;
+      right: -2px;
+      top: -3.5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 0 12px 4px #fde047, 0 0 22px #2dd4bf;
+    }
+    @keyframes meteorFly {
+      0% { opacity: 0; transform: translate(-180px, -100px) rotate(28deg) scale(0.7); }
+      6% { opacity: 0.95; }
+      22% { opacity: 0.9; transform: translate(360px, 190px) rotate(28deg) scale(1); }
+      28%, 100% { opacity: 0; transform: translate(460px, 245px) rotate(28deg) scale(0.8); }
+    }
+
+    .space-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(243, 241, 255, 0.94) 100%);
+      border: 3px solid rgba(196, 181, 253, 0.95);
+      border-radius: 26px;
+      box-shadow:
+        0 12px 30px rgba(7, 10, 42, 0.45),
+        0 4px 0 rgba(124, 58, 237, 0.28),
+        inset 0 2px 0 rgba(255, 255, 255, 1);
+    }
+
+    .space-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      border-radius: 9999px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      border: 2.5px solid rgba(255, 255, 255, 0.96);
+    }
+    .space-btn:hover { transform: translateY(-2px); filter: brightness(1.04); }
+    .space-btn:active { transform: translateY(2px); }
+    .space-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-nebula {
+      background: linear-gradient(180deg, #f472b6 0%, #db2777 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #9d174d, 0 8px 18px rgba(219, 39, 119, 0.36);
+    }
+    .btn-aurora {
+      background: linear-gradient(180deg, #5eead4 0%, #0d9488 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #115e59, 0 8px 18px rgba(13, 148, 136, 0.34);
+    }
+    .btn-star {
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      color: #451a03;
+      box-shadow: 0 5px 0 #b45309, 0 8px 16px rgba(245, 158, 11, 0.34);
+    }
+    .btn-galaxy {
+      background: linear-gradient(180deg, #a78bfa 0%, #6d28d9 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #4c1d95, 0 8px 18px rgba(109, 40, 217, 0.36);
+    }
+    .btn-moon {
+      background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 100%);
+      color: #312e81;
+      box-shadow: 0 4px 0 #a5b4fc, 0 6px 12px rgba(49, 46, 129, 0.16);
+    }
+
+    .setup-pill {
+      border-radius: 9999px;
+      border: 2.5px solid #ddd6fe;
+      background: #ffffff;
+      color: #3730a3;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: var(--font-display);
+      font-weight: 600;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .setup-pill.active-aurora {
+      background: linear-gradient(180deg, #5eead4 0%, #0d9488 100%);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 4px 0 #115e59;
+    }
+    .setup-pill.active-galaxy {
+      background: linear-gradient(180deg, #a78bfa 0%, #6d28d9 100%);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 4px 0 #4c1d95;
+    }
+
+    .timer-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .timer-dot.running { background: #10b981; animation: dotPulseGreen 1.25s ease-in-out infinite; }
+    .timer-dot.stopped { background: #ef4444; }
+    .timer-dot.ready { background: #38bdf8; }
+
+    @keyframes dotPulseGreen {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+
+    .journey-bar-fill {
+      background: linear-gradient(90deg, #2dd4bf 0%, #fde047 52%, #f472b6 100%);
+      transition: width 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+
+    .galaxy-board-wrap {
+      background:
+        radial-gradient(circle at 22% 24%, rgba(99, 102, 241, 0.42) 0%, transparent 45%),
+        radial-gradient(circle at 78% 72%, rgba(236, 72, 153, 0.25) 0%, transparent 44%),
+        radial-gradient(circle at 50% 45%, rgba(15, 23, 66, 0.94) 0%, rgba(12, 16, 52, 0.98) 72%, rgba(7, 10, 36, 1) 100%);
+      border: 3.5px solid #a78bfa;
+      border-radius: 28px;
+      box-shadow: 0 16px 36px rgba(4, 7, 30, 0.6), inset 0 0 46px rgba(45, 212, 191, 0.14);
+    }
+
+    .shake-anim { animation: edgeShake 0.38s ease-in-out; }
+    @keyframes edgeShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .star-token {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 2px 0 rgba(180, 83, 9, 0.35);
+    }
+
+    .planet-jar {
+      border-radius: 16px;
+      border: 2px solid #c4b5fd;
+      background: linear-gradient(180deg, #faf5ff 0%, #e0e7ff 100%);
+      padding: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 16, 52, 0.68);
+      backdrop-filter: blur(7px);
+      z-index: 50;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+  </style>
+</head>
+<body class="selection:bg-fuchsia-200 selection:text-indigo-950">
+
+  <!-- LATAR ANGKASA -->
+  <div class="cosmos-layer" aria-hidden="true">
+    <div class="meteor-streak top-[12%] left-[18%]" style="animation-delay: 0.4s;"></div>
+    <div class="meteor-streak top-[32%] left-[58%]" style="animation-delay: 3.6s; width: 115px;"></div>
+    <svg class="moon-float absolute -top-2 -left-4 w-28 sm:w-44 opacity-90 drop-shadow-xl" viewBox="0 0 180 180">
+      <circle cx="88" cy="88" r="64" fill="#fde68a" opacity="0.16" />
+      <path d="M108 26 A60 60 0 1 0 144 128 A48 48 0 1 1 108 26 Z" fill="#fde68a" stroke="#fef9c3" stroke-width="2.5" />
+    </svg>
+    <svg class="planet-float absolute top-6 -right-8 w-32 sm:w-48 opacity-85" viewBox="0 0 210 140">
+      <ellipse cx="105" cy="70" rx="88" ry="22" fill="none" stroke="#fef08a" stroke-width="8" opacity="0.5" transform="rotate(-16 105 70)" />
+      <circle cx="105" cy="70" r="40" fill="#a78bfa" stroke="#ffffff" stroke-width="2" opacity="0.95" />
+    </svg>
+    <svg class="twinkle absolute top-24 left-[20%] w-5 h-5" viewBox="0 0 24 24">
+      <path d="M12 1l2.8 7.5L22 11l-6.2 4.6L18 23l-6-4.2L6 23l2.2-7.4L2 11l7.2-2.5z" fill="#fef08a" />
+    </svg>
+    <svg class="twinkle absolute top-40 right-[18%] w-4 h-4" style="animation-delay: 0.8s" viewBox="0 0 24 24">
+      <path d="M12 1l2.8 7.5L22 11l-6.2 4.6L18 23l-6-4.2L6 23l2.2-7.4L2 11l7.2-2.5z" fill="#99f6e4" />
+    </svg>
+  </div>
+
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="relative z-10 max-w-4xl mx-auto px-2.5 sm:px-4 pt-3 pb-10">
+
+    <!-- HEADER -->
+    <header class="space-card px-3.5 sm:px-5 py-2.5 sm:py-3 mb-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-500 to-fuchsia-500 border-2 border-white shadow-md flex items-center justify-center shrink-0 text-2xl">
+          🚀
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display text-lg sm:text-2xl font-bold leading-tight text-indigo-950 truncate">
+            Ekspedisi <span class="text-fuchsia-600">Bahagi</span> Angkasa
+          </h1>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="headerDivisorBadge" class="inline-block text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+              Semua (÷2–÷12)
+            </span>
+            <span id="headerLevelBadge" class="inline-block text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+              Galaksi (&lt; 200)
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
+        <button id="btnOpenScoreboard" type="button" class="space-btn btn-star px-3 py-1.5 text-xs sm:text-sm">
+          <span>🏆</span><span>Skor</span>
+        </button>
+        <button id="btnOpenSetup" type="button" class="space-btn btn-galaxy px-3 py-1.5 text-xs sm:text-sm">
+          <span>⚙️</span><span class="hidden sm:inline">Tetapan</span>
+        </button>
+        <button id="btnNewBoard" type="button" class="space-btn btn-aurora px-3 py-1.5 text-xs sm:text-sm">
+          <span>🔄</span><span class="hidden sm:inline">Misi Baru</span>
+        </button>
+        <button id="btnToggleSound" type="button" class="space-btn btn-moon w-9 h-9 p-0 text-base" aria-label="Tukar bunyi">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- BAR STATUS -->
+    <section class="space-card px-3 sm:px-4 py-2 mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 border-2 border-indigo-200 min-w-0">
+          <span class="text-sm shrink-0">👩‍🚀</span>
+          <span id="hudPlayerName" class="font-display text-xs sm:text-sm font-bold text-indigo-950 truncate max-w-[140px]">
+            Adik Bintang
+          </span>
+        </div>
+        <button id="btnSwitchPlayer" type="button" class="space-btn btn-moon px-2.5 py-1 text-[11px] sm:text-xs">
+          ✏️ Tukar
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border-2 border-purple-300 shadow-sm">
+        <span id="timerDot" class="timer-dot ready"></span>
+        <span class="text-sm leading-none">⏱</span>
+        <span id="hudTimer" class="font-space text-sm sm:text-base font-bold text-indigo-950 tabular-nums min-w-[42px] text-center">0:00</span>
+        <span id="timerStateLabel" class="text-[10px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800">
+          Sedia
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
+        <div class="px-2.5 py-1 rounded-full bg-fuchsia-50 border border-fuchsia-200 text-xs sm:text-sm">
+          <span id="hudLives" class="tracking-tight leading-none">🌟🌟🌟🌟🌟</span>
+        </div>
+        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200">
+          <span class="text-xs">🏅</span>
+          <span id="hudScore" class="font-display text-xs sm:text-sm font-bold text-amber-800 tabular-nums">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAPAN MISI UTAMA -->
+    <main class="galaxy-board-wrap p-4 sm:p-6 text-white relative overflow-hidden">
+      <!-- Bar Kemajuan Planet -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-display mb-1.5">
+          <span id="planetStageLabel" class="text-teal-200">Planet 1 / 8 • Stesen Bulan</span>
+          <span id="comboBadge" class="px-2.5 py-0.5 rounded-full bg-fuchsia-500/30 border border-fuchsia-300 text-fuchsia-100 text-xs">
+            Kombo x0
+          </span>
+        </div>
+        <div class="w-full h-3.5 bg-indigo-950/80 rounded-full border border-indigo-400/50 overflow-hidden">
+          <div id="journeyFill" class="journey-bar-fill h-full rounded-full" style="width: 0%;"></div>
+        </div>
+        <div id="planetTrack" class="flex items-center justify-between mt-2 text-lg sm:text-xl px-1"></div>
+      </div>
+
+      <!-- Skrin Mula -->
+      <div id="startOverlay" class="py-10 px-4 text-center">
+        <div class="text-5xl mb-3">🪐🚀✨</div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-amber-300 mb-2">
+          Sedia Berlepas ke Galaksi Bahagi?
+        </h2>
+        <p class="text-sm sm:text-base text-indigo-100 max-w-md mx-auto mb-6">
+          Selesaikan <strong>8 stesen planet</strong> dengan memilih hasil bahagi yang tepat. Gunakan butang <strong>Bantuan Kongsi Rata</strong> jika perlukan petunjuk visual.
+        </p>
+        <button id="btnStartMission" type="button" class="space-btn btn-nebula px-7 py-3 text-base sm:text-lg">
+          <span>🚀</span><span>Mula Ekspedisi</span>
+        </button>
+      </div>
+
+      <!-- Skrin Soalan Aktif -->
+      <div id="playArea" class="hidden">
+        <div id="questionCard" class="space-card text-indigo-950 p-5 sm:p-7 text-center mb-4">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-purple-700 mb-1">
+            Selesaikan Persamaan Bahagi
+          </div>
+          <div id="questionText" class="font-space text-4xl sm:text-5xl font-bold text-indigo-950 my-2">
+            24 ÷ 4 = ?
+          </div>
+          <p id="feedbackBanner" class="min-h-[24px] text-sm font-bold text-indigo-700 mt-1">
+            Pilih satu portal jawapan di bawah!
+          </p>
+        </div>
+
+        <!-- 4 Pilihan Portal Jawapan -->
+        <div id="choicesGrid" class="grid grid-cols-2 gap-3 sm:gap-4 mb-4"></div>
+
+        <!-- Stesen Bantuan Visual Kongsi Rata -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <button id="btnToggleHelper" type="button" class="space-btn btn-star px-4 py-2 text-xs sm:text-sm">
+            <span>💡</span><span>Bantuan Kongsi Rata</span>
+          </button>
+          <span class="text-xs text-indigo-200">Tip: Fikirkan sifir songsang (hasil × pembahagi).</span>
+        </div>
+
+        <div id="helperPanel" class="hidden space-card text-indigo-950 p-4 mt-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="font-display text-sm sm:text-base font-bold text-indigo-950">
+              Visual Kongsi Rata Bintang
+            </h3>
+            <span id="helperSummary" class="text-xs font-bold text-teal-700"></span>
+          </div>
+          <div id="helperJars" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Skrin Tamat Misi -->
+      <div id="endScreen" class="hidden py-8 px-4 text-center">
+        <div id="endEmoji" class="text-5xl mb-2">🏆🎉</div>
+        <h2 id="endTitle" class="font-display text-2xl sm:text-3xl font-bold text-amber-300 mb-2">
+          Misi Selesai!
+        </h2>
+        <p id="endStats" class="text-sm sm:text-base text-indigo-100 mb-5"></p>
+        <div class="flex items-center justify-center gap-3 flex-wrap">
+          <button id="btnPlayAgain" type="button" class="space-btn btn-nebula px-6 py-2.5 text-sm sm:text-base">
+            <span>🔄</span><span>Main Lagi</span>
+          </button>
+          <button id="btnEndScoreboard" type="button" class="space-btn btn-star px-5 py-2.5 text-sm sm:text-base">
+            <span>🏆</span><span>Lihat Rekod</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL TETAPAN -->
+  <div id="setupModal" class="modal-backdrop hidden flex items-center justify-center">
+    <div class="space-card w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display text-xl font-bold text-indigo-950">⚙️ Tetapan Misi</h2>
+        <button id="btnCloseSetup" type="button" class="space-btn btn-moon w-8 h-8 p-0 text-sm">✕</button>
+      </div>
+
+      <label class="block text-xs font-extrabold text-indigo-800 mb-1" for="inputPlayerName">Nama Peneroka</label>
+      <input id="inputPlayerName" type="text" maxlength="24" class="w-full px-3.5 py-2 rounded-2xl border-2 border-purple-200 font-bold text-indigo-950 mb-4 focus:outline-none focus:border-fuchsia-400" placeholder="Contoh: Aiman" />
+
+      <div class="text-xs font-extrabold text-indigo-800 mb-1.5">Pilih Pembahagi</div>
+      <div id="divisorOptions" class="flex flex-wrap gap-1.5 mb-4"></div>
+
+      <div class="text-xs font-extrabold text-indigo-800 mb-1.5">Tahap Nombor</div>
+      <div id="levelOptions" class="flex flex-wrap gap-1.5 mb-5"></div>
+
+      <button id="btnSaveSetup" type="button" class="space-btn btn-nebula w-full py-2.5 text-sm sm:text-base">
+        Simpan &amp; Mula Misi
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL PAPAN SKOR & EKSPORT CSV -->
+  <div id="scoreModal" class="modal-backdrop hidden flex items-center justify-center">
+    <div class="space-card w-full max-w-lg p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display text-xl font-bold text-indigo-950">🏆 Rekod Skor</h2>
+        <button id="btnCloseScore" type="button" class="space-btn btn-moon w-8 h-8 p-0 text-sm">✕</button>
+      </div>
+      <div id="scoreList" class="max-h-64 overflow-y-auto space-y-2 mb-4 text-sm"></div>
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <button id="btnExportCsv" type="button" class="space-btn btn-aurora px-4 py-2 text-xs sm:text-sm">
+          ⬇️ Eksport CSV
+        </button>
+        <button id="btnClearScores" type="button" class="space-btn btn-moon px-4 py-2 text-xs sm:text-sm">
+          Padam Rekod
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const STORAGE_SCORES = 'ekspedisi_bahagi_scores_v1';
+    const STORAGE_PREFS = 'ekspedisi_bahagi_prefs_v1';
+    const TOTAL_STAGES = 8;
+    const PLANETS = ['🌙', '🪐', '☄️', '🌟', '🛸', '🌌', '🔮', '👑'];
+    const PLANET_NAMES = [
+      'Stesen Bulan',
+      'Cincin Zuhal',
+      'Laluan Komet',
+      'Bintang Emas',
+      'Pangkalan UFO',
+      'Nebula Ungu',
+      'Kristal Ajaib',
+      'Istana Galaksi'
+    ];
+    const DIVISOR_CHOICES = [
+      { value: 'all', label: 'Semua (÷2–÷12)' },
+      { value: '2', label: '÷2' },
+      { value: '3', label: '÷3' },
+      { value: '4', label: '÷4' },
+      { value: '5', label: '÷5' },
+      { value: '6', label: '÷6' },
+      { value: '7', label: '÷7' },
+      { value: '8', label: '÷8' },
+      { value: '9', label: '÷9' },
+      { value: '10', label: '÷10' },
+      { value: '11', label: '÷11' },
+      { value: '12', label: '÷12' }
+    ];
+    const LEVEL_CHOICES = [
+      { value: 'asas', label: 'Asas (< 60)', maxDividend: 60 },
+      { value: 'galaksi', label: 'Galaksi (< 200)', maxDividend: 200 },
+      { value: 'super', label: 'Supernova (< 500)', maxDividend: 500 }
+    ];
+
+    const state = {
+      playerName: tg?.initDataUnsafe?.user?.first_name || 'Adik Bintang',
+      divisor: 'all',
+      level: 'galaksi',
+      soundOn: true,
+      stage: 0,
+      lives: 5,
+      score: 0,
+      combo: 0,
+      seconds: 0,
+      timerId: null,
+      locked: false,
+      currentQ: null
+    };
+
+    try {
+      const savedPrefs = JSON.parse(localStorage.getItem(STORAGE_PREFS) || 'null');
+      if (savedPrefs) {
+        if (savedPrefs.playerName) state.playerName = savedPrefs.playerName;
+        if (savedPrefs.divisor) state.divisor = savedPrefs.divisor;
+        if (savedPrefs.level) state.level = savedPrefs.level;
+      }
+    } catch {}
+
+    const el = (id) => document.getElementById(id);
+
+    function playTone(type) {
+      if (!state.soundOn || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') Tone.start();
+        const synth = new Tone.Synth().toDestination();
+        const now = Tone.now();
+        if (type === 'ok') {
+          synth.triggerAttackRelease('C5', '16n', now);
+          synth.triggerAttackRelease('G5', '8n', now + 0.08);
+          tg?.HapticFeedback?.notificationOccurred?.('success');
+        } else if (type === 'bad') {
+          synth.triggerAttackRelease('A3', '8n', now);
+          synth.triggerAttackRelease('F3', '8n', now + 0.1);
+          tg?.HapticFeedback?.notificationOccurred?.('error');
+        } else if (type === 'win') {
+          ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => synth.triggerAttackRelease(n, '8n', now + i * 0.09));
+        }
+      } catch {}
+    }
+
+    function launchConfetti() {
+      const canvas = el('fxCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#fde047', '#f472b6', '#2dd4bf', '#a78bfa', '#ffffff'];
+      const particles = Array.from({ length: 55 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        size: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        if (++frames < 110) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      step();
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateHeaderAndHud() {
+      const divObj = DIVISOR_CHOICES.find((d) => d.value === state.divisor) || DIVISOR_CHOICES[0];
+      const lvlObj = LEVEL_CHOICES.find((l) => l.value === state.level) || LEVEL_CHOICES[1];
+      el('headerDivisorBadge').textContent = divObj.label;
+      el('headerLevelBadge').textContent = lvlObj.label;
+      el('hudPlayerName').textContent = state.playerName;
+      el('hudLives').textContent = state.lives > 0 ? '🌟'.repeat(state.lives) : '💔';
+      el('hudScore').textContent = String(state.score);
+      el('hudTimer').textContent = formatTime(state.seconds);
+      el('comboBadge').textContent = `Kombo x${state.combo}`;
+
+      const pct = Math.min(100, Math.round((state.stage / TOTAL_STAGES) * 100));
+      el('journeyFill').style.width = `${pct}%`;
+      const idx = Math.min(TOTAL_STAGES - 1, state.stage);
+      el('planetStageLabel').textContent = `Planet ${Math.min(TOTAL_STAGES, state.stage + 1)} / ${TOTAL_STAGES} • ${PLANET_NAMES[idx]}`;
+
+      el('planetTrack').innerHTML = PLANETS.map((icon, i) => {
+        const cls = i < state.stage ? 'opacity-100 scale-110' : i === state.stage ? 'opacity-100 animate-bounce' : 'opacity-35';
+        return `<span class="transition-all ${cls}">${icon}</span>`;
+      }).join('');
+    }
+
+    function setTimerState(mode) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+      const dot = el('timerDot');
+      const label = el('timerStateLabel');
+      dot.className = `timer-dot ${mode}`;
+      if (mode === 'running') {
+        label.textContent = 'Aktif';
+        state.timerId = setInterval(() => {
+          state.seconds += 1;
+          el('hudTimer').textContent = formatTime(state.seconds);
+        }, 1000);
+      } else if (mode === 'stopped') {
+        label.textContent = 'Tamat';
+      } else {
+        label.textContent = 'Sedia';
+      }
+    }
+
+    function generateQuestion() {
+      const lvl = LEVEL_CHOICES.find((l) => l.value === state.level) || LEVEL_CHOICES[1];
+      const d = state.divisor === 'all' ? 2 + Math.floor(Math.random() * 11) : Number(state.divisor);
+      const maxQ = Math.max(4, Math.min(20, Math.floor(lvl.maxDividend / d)));
+      const q = 2 + Math.floor(Math.random() * (maxQ - 1));
+      const dividend = d * q;
+
+      const options = new Set([q]);
+      while (options.size < 4) {
+        const offset = Math.floor(Math.random() * 7) - 3;
+        const candidate = Math.max(1, q + (offset === 0 ? 4 : offset));
+        options.add(candidate);
+      }
+      const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+      return { dividend, divisor: d, answer: q, choices: shuffled };
+    }
+
+    function renderHelper() {
+      const panel = el('helperPanel');
+      if (panel.classList.contains('hidden') || !state.currentQ) return;
+      const { dividend, divisor, answer } = state.currentQ;
+      const shownGroups = Math.min(divisor, 8);
+      el('helperSummary').textContent =
+        divisor > 8
+          ? `Papar ${shownGroups} daripada ${divisor} bekas (setiap bekas dapat ${answer} bintang)`
+          : `${dividend} bintang dikongsi rata ke ${divisor} bekas = ${answer} setiap bekas`;
+
+      el('helperJars').innerHTML = Array.from({ length: shownGroups }, (_, i) => {
+        const dots = '⭐'.repeat(Math.min(answer, 12)) + (answer > 12 ? ` (${answer})` : '');
+        return `
+          <div class="planet-jar text-center">
+            <div class="text-[11px] font-extrabold text-indigo-700 mb-1">Bekas ${i + 1}</div>
+            <div class="text-xs leading-relaxed break-words">${dots}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderQuestion() {
+      state.locked = false;
+      state.currentQ = generateQuestion();
+      el('questionText').textContent = `${state.currentQ.dividend} ÷ ${state.currentQ.divisor} = ?`;
+      el('feedbackBanner').textContent = 'Pilih satu portal jawapan di bawah!';
+      el('feedbackBanner').className = 'min-h-[24px] text-sm font-bold text-indigo-700 mt-1';
+
+      const btnColors = ['btn-aurora', 'btn-galaxy', 'btn-nebula', 'btn-star'];
+      el('choicesGrid').innerHTML = state.currentQ.choices.map((val, idx) => `
+        <button type="button" data-choice="${val}" class="space-btn ${btnColors[idx]} py-4 sm:py-5 text-2xl sm:text-3xl font-space">
+          ${val}
+        </button>
+      `).join('');
+
+      el('choicesGrid').querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => handleChoice(Number(btn.dataset.choice), btn));
+      });
+      renderHelper();
+    }
+
+    function handleChoice(value, btn) {
+      if (state.locked || !state.currentQ) return;
+      if (value === state.currentQ.answer) {
+        state.locked = true;
+        state.combo += 1;
+        const gained = 10 + state.combo * 2;
+        state.score += gained;
+        state.stage += 1;
+        playTone('ok');
+        el('feedbackBanner').textContent = `Tepat! +${gained} mata bintang`;
+        el('feedbackBanner').className = 'min-h-[24px] text-sm font-bold text-emerald-600 mt-1';
+        updateHeaderAndHud();
+
+        setTimeout(() => {
+          if (state.stage >= TOTAL_STAGES) finishMission(true);
+          else renderQuestion();
+        }, 650);
+      } else {
+        state.combo = 0;
+        state.lives = Math.max(0, state.lives - 1);
+        playTone('bad');
+        btn.disabled = true;
+        el('questionCard').classList.remove('shake-anim');
+        void el('questionCard').offsetWidth;
+        el('questionCard').classList.add('shake-anim');
+        el('feedbackBanner').textContent = `Belum tepat. Cuba kira ${state.currentQ.divisor} × ? = ${state.currentQ.dividend}`;
+        el('feedbackBanner').className = 'min-h-[24px] text-sm font-bold text-rose-600 mt-1';
+        updateHeaderAndHud();
+
+        if (state.lives <= 0) {
+          state.locked = true;
+          setTimeout(() => finishMission(false), 650);
+        }
+      }
+    }
+
+    function saveScoreRecord(won) {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_SCORES) || '[]');
+        list.unshift({
+          name: state.playerName,
+          score: state.score,
+          time: formatTime(state.seconds),
+          divisor: state.divisor,
+          level: state.level,
+          status: won ? 'Tamat' : 'Cuba Lagi',
+          date: new Date().toLocaleDateString('ms-MY')
+        });
+        localStorage.setItem(STORAGE_SCORES, JSON.stringify(list.slice(0, 50)));
+      } catch {}
+    }
+
+    function finishMission(won) {
+      setTimerState('stopped');
+      saveScoreRecord(won);
+      el('playArea').classList.add('hidden');
+      el('endScreen').classList.remove('hidden');
+      el('endEmoji').textContent = won ? '🏆🎉🚀' : '💫🛸';
+      el('endTitle').textContent = won ? 'Tahniah! Istana Galaksi Ditemui!' : 'Perisai Bintang Habis';
+      el('endStats').textContent = `${state.playerName} • Skor: ${state.score} • Masa: ${formatTime(state.seconds)} • Planet: ${state.stage}/${TOTAL_STAGES}`;
+      if (won) {
+        playTone('win');
+        launchConfetti();
+      }
+    }
+
+    function startMission() {
+      state.stage = 0;
+      state.lives = 5;
+      state.score = 0;
+      state.combo = 0;
+      state.seconds = 0;
+      el('startOverlay').classList.add('hidden');
+      el('endScreen').classList.add('hidden');
+      el('playArea').classList.remove('hidden');
+      updateHeaderAndHud();
+      setTimerState('running');
+      renderQuestion();
+    }
+
+    function renderSetupModal() {
+      el('inputPlayerName').value = state.playerName;
+      el('divisorOptions').innerHTML = DIVISOR_CHOICES.map((d) => `
+        <button type="button" data-div="${d.value}" class="setup-pill ${state.divisor === d.value ? 'active-aurora' : ''}">${d.label}</button>
+      `).join('');
+      el('levelOptions').innerHTML = LEVEL_CHOICES.map((l) => `
+        <button type="button" data-lvl="${l.value}" class="setup-pill ${state.level === l.value ? 'active-galaxy' : ''}">${l.label}</button>
+      `).join('');
+
+      el('divisorOptions').querySelectorAll('button').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.divisor = b.dataset.div;
+          renderSetupModal();
+        });
+      });
+      el('levelOptions').querySelectorAll('button').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.level = b.dataset.lvl;
+          renderSetupModal();
+        });
+      });
+    }
+
+    function renderScores() {
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem(STORAGE_SCORES) || '[]');
+      } catch {}
+      if (!list.length) {
+        el('scoreList').innerHTML = '<p class="text-center text-indigo-700 py-6 font-bold">Belum ada rekod misi lagi.</p>';
+        return;
+      }
+      el('scoreList').innerHTML = list.map((r, i) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-indigo-50 border border-indigo-200">
+          <div class="min-w-0">
+            <div class="font-display font-bold text-indigo-950 truncate">${i + 1}. ${r.name}</div>
+            <div class="text-[11px] text-indigo-600">÷${r.divisor} • ${r.level} • ${r.status} • ${r.date}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-space font-bold text-amber-700">${r.score} pts</div>
+            <div class="text-[11px] text-indigo-600">${r.time}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    el('btnStartMission').addEventListener('click', startMission);
+    el('btnPlayAgain').addEventListener('click', startMission);
+    el('btnNewBoard').addEventListener('click', startMission);
+
+    el('btnToggleSound').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      el('btnToggleSound').textContent = state.soundOn ? '🔊' : '🔇';
+    });
+
+    el('btnToggleHelper').addEventListener('click', () => {
+      el('helperPanel').classList.toggle('hidden');
+      renderHelper();
+    });
+
+    const openSetup = () => {
+      renderSetupModal();
+      el('setupModal').classList.remove('hidden');
+    };
+    el('btnOpenSetup').addEventListener('click', openSetup);
+    el('btnSwitchPlayer').addEventListener('click', openSetup);
+    el('btnCloseSetup').addEventListener('click', () => el('setupModal').classList.add('hidden'));
+
+    el('btnSaveSetup').addEventListener('click', () => {
+      const cleaned = el('inputPlayerName').value.trim();
+      if (cleaned) state.playerName = cleaned;
+      try {
+        localStorage.setItem(STORAGE_PREFS, JSON.stringify({
+          playerName: state.playerName,
+          divisor: state.divisor,
+          level: state.level
+        }));
+      } catch {}
+      el('setupModal').classList.add('hidden');
+      startMission();
+    });
+
+    const openScores = () => {
+      renderScores();
+      el('scoreModal').classList.remove('hidden');
+    };
+    el('btnOpenScoreboard').addEventListener('click', openScores);
+    el('btnEndScoreboard').addEventListener('click', openScores);
+    el('btnCloseScore').addEventListener('click', () => el('scoreModal').classList.add('hidden'));
+
+    el('btnClearScores').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_SCORES);
+      renderScores();
+    });
+
+    el('btnExportCsv').addEventListener('click', () => {
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem(STORAGE_SCORES) || '[]');
+      } catch {}
+      const rows = [
+        ['Nama', 'Skor', 'Masa', 'Pembahagi', 'Tahap', 'Status', 'Tarikh'],
+        ...list.map((r) => [r.name, r.score, r.time, r.divisor, r.level, r.status, r.date])
+      ];
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'skor-ekspedisi-bahagi.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    updateHeaderAndHud();
+  </script>
+</body>
+</html>
