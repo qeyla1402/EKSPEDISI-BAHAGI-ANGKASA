@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lumba Roket Pecahan</title>
+    <!-- Skrip Telegram Mini App -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        /* Reset & Gaya Asas */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0b0e23;
+            color: #ffffff;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Bekas Utama Permainan */
+        #app-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 100%;
+            background: linear-gradient(180deg, #0b0e23 0%, #1a1f4d 60%, #2a1b4e 100%);
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Lapisan Skrin (HUD, Mula, Tamat) */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            background: rgba(11, 14, 35, 0.85);
+            backdrop-filter: blur(5px);
+            transition: opacity 0.3s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Tipografi & Elemen Skrin Mula */
+        .game-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #ffdd57, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+
+        .rocket-emoji-hero {
+            font-size: 4.5rem;
+            margin: 15px 0;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(-15deg); }
+            50% { transform: translateY(-15px) rotate(-10deg); }
+        }
+
+        .instructions {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #d1d8ff;
+            margin-bottom: 25px;
+            max-width: 90%;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 15px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* Butang Utama */
+        .btn-primary {
+            background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 210, 255, 0.4);
+            transition: transform 0.15s, box-shadow 0.15s;
+            width: 80%;
+            max-width: 280px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 10px rgba(0, 210, 255, 0.3);
+        }
+
+        /* Paparan Semasa Bermain (HUD) */
+        #game-ui {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: linear-gradient(180deg, rgba(11,14,35,0.9) 0%, rgba(11,14,35,0) 100%);
+            pointer-events: auto;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-icon {
+            background: rgba(255, 75, 75, 0.25);
+            border: 1px solid rgba(255, 75, 75, 0.5);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .btn-icon:active {
+            transform: scale(0.9);
+        }
+
+        /* Meter Kelajuan / Jarak */
+        .progress-container {
+            width: 90%;
+            margin: 0 auto;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff9a9e 0%, #fecfef 50%, #4ecdc4 100%);
+            transition: width 0.3s ease-out;
+        }
+
+        /* Panel Soalan & Jawapan di Bawah */
+        .control-panel {
+            background: rgba(15, 20, 48, 0.92);
+            border-top: 2px solid rgba(78, 205, 196, 0.5);
+            border-radius: 24px 24px 0 0;
+            padding: 18px 15px 25px 15px;
+            pointer-events: auto;
+            box-shadow: 0 -10px 25px rgba(0,0,0,0.5);
+        }
+
+        .question-area {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .question-label {
+            font-size: 0.9rem;
+            color: #a0b2ff;
+            margin-bottom: 5px;
+        }
+
+        .target-fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            background: #232a5c;
+            padding: 6px 20px;
+            border-radius: 14px;
+            border: 2px solid #ffdd57;
+            box-shadow: 0 0 15px rgba(255, 221, 87, 0.3);
+        }
+
+        /* Gaya Paparan Pecahan Matematik */
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .fraction .num {
+            padding: 0 6px 2px 6px;
+            border-bottom: 3px solid currentColor;
+            min-width: 28px;
+            text-align: center;
+        }
+
+        .fraction .den {
+            padding: 2px 6px 0 6px;
+            min-width: 28px;
+            text-align: center;
+        }
+
+        .target-fraction .fraction {
+            font-size: 1.6rem;
+            color: #ffdd57;
+        }
+
+        /* Grid Butang Pilihan Jawapan */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: linear-gradient(180deg, #2b3570 0%, #1c224d 100%);
+            border: 2px solid #4856a3;
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s, background 0.15s, border-color 0.15s;
+            box-shadow: 0 5px 0 #121633;
+        }
+
+        .option-btn .fraction {
+            font-size: 1.45rem;
+        }
+
+        .option-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #121633;
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(180deg, #2ecc71 0%, #27ae60 100%) !important;
+            border-color: #a9dfbf !important;
+            box-shadow: 0 5px 0 #1e8449 !important;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(180deg, #e74c3c 0%, #c0392b 100%) !important;
+            border-color: #f5b7b1 !important;
+            box-shadow: 0 5px 0 #922b21 !important;
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        /* Notifikasi Turbo / Kombo */
+        #feedback-toast {
+            position: absolute;
+            top: 22%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #ffdd57;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 8;
+            transition: opacity 0.2s, transform 0.3s;
+            white-space: nowrap;
+        }
+
+        /* Skrin Tamat */
+        .score-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 20px;
+            width: 85%;
+            margin: 20px 0;
+        }
+
+        .final-score-num {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #4ecdc4;
+        }
+
+        .motivation-text {
+            font-size: 1.1rem;
+            color: #ffdd57;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <!-- Kanvas Animasi Angkasa & Roket -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Notifikasi Pantas (Turbo / Salah) -->
+    <div id="feedback-toast">🚀 TURBO!</div>
+
+    <!-- SKRIN MULA -->
+    <div id="start-screen" class="screen">
+        <div class="game-title">Lumba Roket<br>Pecahan</div>
+        <div class="rocket-emoji-hero">🚀</div>
+        <div class="instructions">
+            Pilih <b>pecahan setara</b> dengan pantas untuk mengaktifkan <b>TURBO</b> dan pecut laju ke planet sasaran!<br><br>
+            ⏱️ Masa: <b>45 saat</b><br>
+            🔥 Jawab pantas & betul berturut-turut untuk markah berganda!
+        </div>
+        <button class="btn-primary" id="btn-start">MULA 🚀</button>
+    </div>
+
+    <!-- PAPARAN SEMASA BERMAIN -->
+    <div id="game-ui" class="hidden">
+        <div>
+            <div class="hud-top">
+                <div class="stat-box">⭐ <span id="score-display">0</span></div>
+                <div class="stat-box">🔥 <span id="combo-display">x1</span></div>
+                <div class="stat-box">⏱️ <span id="time-display">45</span>s</div>
+                <button class="btn-icon" id="btn-restart" title="Ulang Semula">🔄</button>
+            </div>
+            <div class="progress-container">
+                <div id="progress-bar"></div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="question-area">
+                <div class="question-label">Pilih pecahan setara bagi:</div>
+                <div class="target-fraction" id="target-fraction">
+                    <!-- Dijana oleh JS -->
+                </div>
+            </div>
+            <div class="options-grid" id="options-grid">
+                <!-- Butang pilihan dijana oleh JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SKRIN TAMAT -->
+    <div id="end-screen" class="screen hidden">
+        <div class="game-title" id="end-title">Misi Tamat!</div>
+        <div class="rocket-emoji-hero" id="end-emoji">🏁</div>
+        <div class="score-card">
+            <div>Skor Akhir Anda</div>
+            <div class="final-score-num" id="final-score">0</div>
+            <div style="font-size: 0.95rem; color: #d1d8ff; margin-top: 5px;">
+                Jarak: <span id="final-distance">0</span>% | Betul: <span id="final-correct">0</span>
+            </div>
+            <div class="motivation-text" id="motivation-msg">Hebat! Teruskan usaha!</div>
+        </div>
+        <button class="btn-primary" id="btn-play-again">MAIN SEMULA</button>
+    </div>
+</div>
+
+<script>
+    // Inisialisasi Telegram Mini App
+    try {
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.ready();
+            window.Telegram.WebApp.expand();
+        }
+    } catch (e) {
+        console.log("Bukan dalam persekitaran Telegram.");
+    }
+
+    // Sistem Audio (Web Audio API - Tanpa Fail Luar)
+    const AudioSys = {
+        ctx: null,
+        init() {
+            if (!this.ctx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) this.ctx = new AudioContext();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        },
+        playTone(freq, type, duration, vol = 0.15, slideFreq = null) {
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            if (slideFreq) {
+                osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+            }
+            gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+        },
+        playCorrect() {
+            this.playTone(523.25, 'sine', 0.12, 0.2, 783.99);
+            setTimeout(() => this.playTone(783.99, 'triangle', 0.2, 0.18, 1046.50), 80);
+        },
+        playWrong() {
+            this.playTone(220, 'sawtooth', 0.25, 0.15, 110);
+        },
+        playClick() {
+            this.playTone(400, 'sine', 0.08, 0.1);
+        },
+        playWin() {
+            [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                setTimeout(() => this.playTone(f, 'triangle', 0.25, 0.2), i * 110);
+            });
+        }
+    };
+
+    // Pemboleh Ubah Elemen DOM
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const startScreen = document.getElementById('start-screen');
+    const gameUI = document.getElementById('game-ui');
+    const endScreen = document.getElementById('end-screen');
+    const scoreDisplay = document.getElementById('score-display');
+    const comboDisplay = document.getElementById('combo-display');
+    const timeDisplay = document.getElementById('time-display');
+    const progressBar = document.getElementById('progress-bar');
+    const targetFractionEl = document.getElementById('target-fraction');
+    const optionsGridEl = document.getElementById('options-grid');
+    const feedbackToast = document.getElementById('feedback-toast');
+
+    // Pemboleh Ubah Keadaan Game
+    let gameState = 'start'; // start, playing, end
+    let score = 0;
+    let combo = 0;
+    let correctCount = 0;
+    let timeLeft = 45;
+    let timerInterval = null;
+    let distance = 0;
+    const TARGET_DISTANCE = 1000;
+    let questionStartTime = 0;
+    let isLocked = false;
+
+    // Fizik & Animasi Roket / Bintang
+    let rocketSpeed = 2;
+    let targetSpeed = 2;
+    let rocketY = 0;
+    let stars = [];
+    let particles = [];
+    let currentQuestion = null;
+
+    // Penyesuaian Saiz Kanvas
+    function resizeCanvas() {
+        const container = document.getElementById('app-container');
+        canvas.width = container.clientWidth;
+        canvas.height = container.clientHeight;
+        rocketY = canvas.height * 0.42;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Jana Bintang Latar Belakang
+    function initStars() {
+        stars = [];
+        for (let i = 0; i < 65; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 2.5 + 0.5,
+                speedMult: Math.random() * 0.8 + 0.4
+            });
+        }
+    }
+    initStars();
+
+    // Pembantu Matematik: GCD & Pecahan Setara
+    function gcd(a, b) {
+        return b === 0 ? a : gcd(b, a % b);
+    }
+
+    function createFractionHTML(num, den) {
+        return `<div class="fraction"><span class="num">${num}</span><span class="den">${den}</span></div>`;
+    }
+
+    function generateQuestion() {
+        // Pecahan asas mudah supaya sesuai & seronok untuk perlumbaan pantas
+        const baseFractions = [
+            [1, 2], [1, 3], [2, 3], [1, 4], [3, 4],
+            [1, 5], [2, 5], [3, 5], [4, 5], [1, 6], [5, 6]
+        ];
+        const base = baseFractions[Math.floor(Math.random() * baseFractions.length)];
+        const baseNum = base[0];
+        const baseDen = base[1];
+
+        // Hasilkan jawapan yang betul (pecahan setara dengan pengganda 2 hingga 6)
+        const multCorrect = Math.floor(Math.random() * 5) + 2;
+        const ansNum = baseNum * multCorrect;
+        const ansDen = baseDen * multCorrect;
+
+        const options = [{ num: ansNum, den: ansDen, isCorrect: true }];
+
+        // Hasilkan 3 pilihan salah (distractor) yang tidak setara
+        let attempts = 0;
+        while (options.length < 4 && attempts < 50) {
+            attempts++;
+            const multFake = Math.floor(Math.random() * 5) + 2;
+            let fakeNum = baseNum * multFake + (Math.random() > 0.5 ? 1 : -1);
+            let fakeDen = baseDen * multFake + (Math.random() > 0.6 ? 1 : 0);
+
+            if (fakeNum <= 0) fakeNum = 1;
+            if (fakeDen <= fakeNum) fakeDen = fakeNum + 1;
+
+            // Pastikan bukan pecahan setara dengan soalan
+            if (fakeNum * baseDen === baseNum * fakeDen) continue;
+
+            // Pastikan tidak berulang dengan pilihan sedia ada
+            const exists = options.some(o => o.num === fakeNum && o.den === fakeDen);
+            if (!exists) {
+                options.push({ num: fakeNum, den: fakeDen, isCorrect: false });
+            }
+        }
+
+        // Kocok susunan pilihan jawapan
+        options.sort(() => Math.random() - 0.5);
+
+        currentQuestion = { baseNum, baseDen, options };
+        renderQuestion();
+        questionStartTime = Date.now();
+        isLocked = false;
+    }
+
+    function renderQuestion() {
+        targetFractionEl.innerHTML = createFractionHTML(currentQuestion.baseNum, currentQuestion.baseDen);
+        optionsGridEl.innerHTML = '';
+
+        currentQuestion.options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = createFractionHTML(opt.num, opt.den);
+            btn.addEventListener('click', () => handleAnswer(opt, btn));
+            optionsGridEl.appendChild(btn);
+        });
+    }
+
+    function showToast(text, color) {
+        feedbackToast.textContent = text;
+        feedbackToast.style.color = color;
+        feedbackToast.style.opacity = '1';
+        feedbackToast.style.transform = 'translateX(-50%) translateY(-10px) scale(1.1)';
+        setTimeout(() => {
+            feedbackToast.style.opacity = '0';
+            feedbackToast.style.transform = 'translateX(-50%) translateY(0) scale(1)';
+        }, 650);
+    }
+
+    function spawnParticles(x, y, count, color) {
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: x,
+                y: y,
+                vx: (Math.random() - 0.5) * 6,
+                vy: Math.random() * 6 + 3,
+                life: 1,
+                color: color,
+                size: Math.random() * 5 + 2
+            });
+        }
+    }
+
+    function handleAnswer(option, btnElement) {
+        if (gameState !== 'playing' || isLocked) return;
+        isLocked = true;
+        AudioSys.init();
+
+        const responseTime = (Date.now() - questionStartTime) / 1000;
+
+        if (option.isCorrect) {
+            btnElement.classList.add('correct');
+            AudioSys.playCorrect();
+            combo++;
+            correctCount++;
+
+            // Bonus kelajuan jika menjawab bawah 2.5 saat
+            const isFast = responseTime < 2.5;
+            const speedBoost = isFast ? 18 : 11;
+            const points = (isFast ? 20 : 10) * Math.min(combo, 5);
+            score += points;
+            distance = Math.min(TARGET_DISTANCE, distance + (isFast ? 105 : 70));
+            targetSpeed = speedBoost;
+
+            spawnParticles(canvas.width / 2, rocketY + 35, 22, isFast ? '#ffdd57' : '#4ecdc4');
+            showToast(isFast ? `⚡ TURBO PANTAS! +${points}` : `🚀 HEBAT! +${points}`, isFast ? '#ffdd57' : '#4ecdc4');
+
+            updateHUD();
+
+            if (distance >= TARGET_DISTANCE) {
+                setTimeout(() => endGame(true), 400);
+                return;
+            }
+        } else {
+            btnElement.classList.add('wrong');
+            AudioSys.playWrong();
+            combo = 0;
+            targetSpeed = 1; // Perlahan jika salah
+            showToast('❌ Cuba Lagi!', '#ff6b6b');
+            updateHUD();
+        }
+
+        setTimeout(() => {
+            if (gameState === 'playing') {
+                generateQuestion();
+            }
+        }, 380);
+    }
+
+    function updateHUD() {
+        scoreDisplay.textContent = score;
+        comboDisplay.textContent = `x${Math.max(1, Math.min(combo, 5))}`;
+        timeDisplay.textContent = timeLeft;
+        const percent = Math.min(100, Math.round((distance / TARGET_DISTANCE) * 100));
+        progressBar.style.width = `${percent}%`;
+    }
+
+    function startGame() {
+        AudioSys.init();
+        AudioSys.playClick();
+        gameState = 'playing';
+        score = 0;
+        combo = 0;
+        correctCount = 0;
+        timeLeft = 45;
+        distance = 0;
+        rocketSpeed = 3;
+        targetSpeed = 3;
+
+        startScreen.classList.add('hidden');
+        endScreen.classList.add('hidden');
+        gameUI.classList.remove('hidden');
+
+        updateHUD();
+        generateQuestion();
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateHUD();
+            if (timeLeft <= 0) {
+                endGame(false);
+            }
+        }, 1000);
+    }
+
+    function endGame(isWin) {
+        gameState = 'end';
+        clearInterval(timerInterval);
+        gameUI.classList.add('hidden');
+        endScreen.classList.remove('hidden');
+
+        const percent = Math.min(100, Math.round((distance / TARGET_DISTANCE) * 100));
+        document.getElementById('final-score').textContent = score;
+        document.getElementById('final-distance').textContent = percent;
+        document.getElementById('final-correct').textContent = correctCount;
+
+        const endTitle = document.getElementById('end-title');
+        const endEmoji = document.getElementById('end-emoji');
+        const motivation = document.getElementById('motivation-msg');
+
+        if (isWin) {
+            AudioSys.playWin();
+            endTitle.textContent = "Tahniah! Sampai!";
+            endEmoji.textContent = "🏆";
+            motivation.textContent = "Laju gila! Anda memang pakar pecahan angkasa!";
+        } else if (percent >= 70) {
+            endTitle.textContent = "Hampir Sampai!";
+            endEmoji.textContent = "🌟";
+            motivation.textContent = "Cemerlang! Sikit lagi nak sampai ke planet sasaran!";
+        } else {
+            endTitle.textContent = "Masa Tamat!";
+            endEmoji.textContent = "🚀";
+            motivation.textContent = "Cubaan yang baik! Latih lagi supaya roket lebih laju!";
+        }
+    }
+
+    // Gelung Animasi Kanvas
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Licinkan perubahan kelajuan roket
+        rocketSpeed += (targetSpeed - rocketSpeed) * 0.06;
+        if (gameState === 'playing' && targetSpeed > 3) {
+            targetSpeed *= 0.985; // Kelajuan kembali perlahan jika tidak tekan jawapan
+        }
+
+        // Lukis Bintang Bergerak (Kesan Pecutan)
+        ctx.fillStyle = '#ffffff';
+        stars.forEach(s => {
+            s.y += rocketSpeed * s.speedMult * 1.6;
+            if (s.y > canvas.height) {
+                s.y = -10;
+                s.x = Math.random() * canvas.width;
+            }
+            ctx.beginPath();
+            if (rocketSpeed > 8) {
+                // Kesan garis laju (warp speed)
+                ctx.fillStyle = 'rgba(160, 230, 255, 0.8)';
+                ctx.fillRect(s.x, s.y, s.size, s.size * (rocketSpeed * 0.8));
+            } else {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        });
+
+        // Lukis Zarah Api Roket
+        if (gameState === 'playing') {
+            particles.push({
+                x: canvas.width / 2 + (Math.random() - 0.5) * 10,
+                y: rocketY + 30,
+                vx: (Math.random() - 0.5) * 1.5,
+                vy: Math.random() * 3 + rocketSpeed * 0.5,
+                life: 1,
+                color: rocketSpeed > 9 ? '#00d2ff' : '#ff9f43',
+                size: Math.random() * 6 + 3
+            });
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            let p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.04;
+            if (p.life <= 0) {
+                particles.splice(i, 1);
+            } else {
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        ctx.globalAlpha = 1;
+
+        // Lukis Roket di tengah semasa bermain
+        if (gameState === 'playing') {
+            const shakeX = rocketSpeed > 10 ? (Math.random() - 0.5) * 4 : 0;
+            ctx.save();
+            ctx.translate(canvas.width / 2 + shakeX, rocketY);
+            ctx.rotate(-Math.PI / 4); // Halakan roket ke atas
+            ctx.font = '58px serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🚀', 0, 0);
+            ctx.restore();
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    // Event Listeners
+    document.getElementById('btn-start').addEventListener('click', startGame);
+    document.getElementById('btn-play-again').addEventListener('click', startGame);
+    document.getElementById('btn-restart').addEventListener('click', startGame);
+
+    // Mulakan animasi latar
+    animate();
+</script>
+</body>
+</html>
